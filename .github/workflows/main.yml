@@ -7,31 +7,25 @@ on:
 
 jobs:
   build:
-    runs-on: windows-2019
+    runs-on: windows-2022
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
-    - name: Check Windows Phone 8.1 SDK
+    - name: Install Windows Phone 8.1 SDK
       shell: powershell
       run: |
-        $sdkPath = "C:\Program Files (x86)\MSBuild\Microsoft\WindowsPhone\v8.1"
-        if (-Not (Test-Path $sdkPath)) {
-          Write-Host "SDK chua co san tren runner, dang tai bo SDK rut gon..."
-          choco install windowsphone-sdk-8.0 -y --ignore-checksums
-        } else {
-          Write-Host "Da tim thay WP 8.1 SDK!"
-        }
+        choco install windowsphone-sdk-8.0 -y --ignore-checksums
 
     - name: Build XAP with MSBuild
       shell: powershell
       run: |
-        $msbuild = "C:\Program Files (x86)\Microsoft Visual Studio\2019\Enterprise\MSBuild\Current\Bin\MSBuild.exe"
+        $msbuild = "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\Bin\MSBuild.exe"
         & $msbuild "FlacPlayerWP81\FlacPlayerWP81.csproj" /p:Configuration=Release /p:Platform=AnyCPU
 
     - name: Upload XAP Artifact
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: FlacPlayerWP81-XAP
         path: FlacPlayerWP81/Bin/Release/*.xap
