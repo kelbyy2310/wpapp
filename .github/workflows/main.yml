@@ -13,10 +13,18 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Install Windows Phone 8.1 SDK
+    - name: Setup WP8.1 Reference Assemblies
       shell: powershell
       run: |
-        choco install windowsphone-sdk-8.0 -y --ignore-checksums
+        $refPath = "C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\WindowsPhone\v8.1"
+        if (-Not (Test-Path $refPath)) {
+          Write-Host "Dang tai bo thu vien WP 8.1 SDK qua NuGet..."
+          New-Item -ItemType Directory -Force -Path "C:\WP81SDK" | Out-Null
+          nuget install WindowsPhone8.1.SDK -OutputDirectory "C:\WP81SDK" -NonInteractive
+          Get-ChildItem -Path "C:\Program Files (x86)" -Filter "*WindowsPhone*" -Recurse -Depth 3 -ErrorAction SilentlyContinue
+        } else {
+          Write-Host "Da tim thay WP 8.1 Reference Assemblies!"
+        }
 
     - name: Build XAP with MSBuild
       shell: powershell
