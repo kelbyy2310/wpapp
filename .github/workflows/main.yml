@@ -1,0 +1,37 @@
+name: Build WP8.1 XAP
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2019
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Check Windows Phone 8.1 SDK
+      shell: powershell
+      run: |
+        $sdkPath = "C:\Program Files (x86)\MSBuild\Microsoft\WindowsPhone\v8.1"
+        if (-Not (Test-Path $sdkPath)) {
+          Write-Host "SDK chua co san tren runner, dang tai bo SDK rut gon..."
+          choco install windowsphone-sdk-8.0 -y --ignore-checksums
+        } else {
+          Write-Host "Da tim thay WP 8.1 SDK!"
+        }
+
+    - name: Build XAP with MSBuild
+      shell: powershell
+      run: |
+        $msbuild = "C:\Program Files (x86)\Microsoft Visual Studio\2019\Enterprise\MSBuild\Current\Bin\MSBuild.exe"
+        & $msbuild "FlacPlayerWP81\FlacPlayerWP81.csproj" /p:Configuration=Release /p:Platform=AnyCPU
+
+    - name: Upload XAP Artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: FlacPlayerWP81-XAP
+        path: FlacPlayerWP81/Bin/Release/*.xap
